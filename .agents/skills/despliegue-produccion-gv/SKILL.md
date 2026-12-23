@@ -34,7 +34,25 @@ Antes de desplegar en producción con un dominio propio:
 
 ---
 
-## 2. Opciones de Despliegue Recomendadas
+## 2. Despliegue Activo en Producción (GitHub Pages)
+
+El sitio **Geometrías Vivas** está desplegado actualmente en **GitHub Pages** con dominio propio **`https://geometriasvivas.com`**:
+
+* **Repositorio**: `https://github.com/jeanmadara/geometriasvivas` (rama `main`).
+* **Workflow CI/CD**: `.github/workflows/deploy.yml` (Node 20, `npm ci`, `npm run build`, `actions/upload-pages-artifact@v3` con `./dist` y `actions/deploy-pages@v4`).
+* **Dominio propio**: `public/CNAME` contiene `geometriasvivas.com`. Mantener `site: 'https://geometriasvivas.com'` **sin** propiedad `base` en `astro.config.mjs` para que `/_astro/`, `/assets/images/`, `/dossiers/` y `/documentos/` resuelvan correctamente desde la raíz.
+* **DNS en Hostinger**:
+  * Sin registro `ALIAS` conflictivo.
+  * 4 registros `A` (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+  * Registro `CNAME` (`www`): `jeanmadara.github.io`.
+  * Registros de correo electrónico conservados intactos.
+* **Configuración en GitHub**: **Settings > Pages > Source: GitHub Actions** y **Custom domain: `geometriasvivas.com`**.
+
+> **Nota**: No abrir ni validar las rutas de producción desde la subruta temporal `jeanmadara.github.io/geometriasvivas/` cuando no hay `base` configurado, ya que los recursos en `/_astro/...` devolverán 404 hasta resolverse desde `https://geometriasvivas.com/`.
+
+---
+
+## 3. Alternativas de Despliegue (Cloudflare Pages, Netlify, Vercel)
 
 ### Opción A: Cloudflare Pages (Altamente Recomendado)
 * **Ventajas**: Ancho de banda ilimitado gratuito, CDN global ultra-rápido, certificados SSL automáticos.
@@ -62,7 +80,7 @@ Antes de desplegar en producción con un dominio propio:
 
 ---
 
-## 3. Caché y Optimización de Encabezados
+## 4. Caché y Optimización de Encabezados
 
 Los assets generados por Astro en `dist/_astro/` contienen hashes únicos en sus nombres de archivo (ej. `portada.BKouikhY.webp`).
 
@@ -72,7 +90,7 @@ Los assets generados por Astro en `dist/_astro/` contienen hashes únicos en sus
 
 ---
 
-## 4. Lista de Comprobación Pre-Despliegue
+## 5. Lista de Comprobación Pre-Despliegue
 
 Antes de conectar el repositorio a producción, comprobar:
 - [ ] `npm run build` termina con código de salida `0` sin advertencias.

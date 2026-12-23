@@ -4,14 +4,15 @@ Este documento define la estrategia paso a paso para inicializar Git, configurar
 
 ---
 
-## 1. Diagnóstico Actual del Repositorio
+## 1. Estado Actual del Repositorio (Desplegado)
 
-* **Estado de Git**: El proyecto aún no tiene repositorio Git inicializado (no existe `.git` ni `.gitignore`).
+* **Repositorio en GitHub**: `https://github.com/jeanmadara/geometriasvivas` (rama principal `main`).
+* **Despliegue activo**: **GitHub Pages** con **GitHub Actions** (`.github/workflows/deploy.yml`) en dominio propio **`https://geometriasvivas.com`**.
 * **Tamaño actual observado**:
   * `src/`: ~7.74 MB (código Astro, colecciones Markdown e imágenes optimizables).
   * `public/`: ~50.03 MB (archivos estáticos directos; incluye PDFs pesados como `public/documentos/GV_congreso2026.pdf` de ~17.5 MB, `public/dossiers/dossier-geometrias-precolombinas.pdf` de ~13.0 MB y `public/dossiers/dossier-rituales-itinerantes.pdf` de ~8.9 MB).
-* **Directorios generados que NO deben subirse**: `node_modules/`, `dist/`, `.astro/`.
-* **Configuración de agentes presente**:
+* **Directorios generados ignorados**: `node_modules/`, `dist/`, `.astro/`.
+* **Configuración de agentes versionada**:
   * `AGENTS.md` en la raíz.
   * 6 skills en `.agents/skills/` (`auditar-seo-rendimiento-gv`, `curaduria-multimedia-gv`, `despliegue-produccion-gv`, `gestion-elenco-artistas`, `migrar-sitio-a-astro`, `publicar-contenido-gv`).
 
@@ -170,11 +171,17 @@ Ejecutar en orden desde la raíz `c:\Users\jean\Desktop\code\GV`:
 
 ---
 
-## 6. Checklist Post-Subida
+## 6. Checklist y Configuración DNS en Producción (Completado)
 
-- [ ] Verificar en GitHub que `node_modules/`, `dist/` y `.astro/` no estén en el repositorio.
-- [ ] Confirmar que `AGENTS.md`, `.agents/skills/` y `.github/workflows/deploy.yml` son visibles en la rama `main`.
-- [ ] Ir a **Settings > Pages** en GitHub y seleccionar **Source: GitHub Actions**.
-- [ ] (Si usas dominio propio) Configurar `geometriasvivas.com` en **Settings > Pages > Custom domain** y crear `public/CNAME`.
-- [ ] Confirmar que el workflow **Desplegar en GitHub Pages** termine en verde y verificar que imágenes, dossiers PDF y rutas internas carguen correctamente.
+- [x] `.gitignore` configurado para excluir `node_modules/`, `dist/` y `.astro/`.
+- [x] `AGENTS.md`, `.agents/skills/` y `.github/workflows/deploy.yml` versionados en `main`.
+- [x] GitHub Pages habilitado en **Settings > Pages > Source: GitHub Actions**.
+- [x] `public/CNAME` creado con `geometriasvivas.com` y guardado en **Settings > Pages > Custom domain**.
+- [x] `astro.config.mjs` mantenido con `site: 'https://geometriasvivas.com'` sin propiedad `base`.
+- [x] DNS configurado en **Hostinger**:
+  - Registro `ALIAS` conflictivo eliminado.
+  - 4 registros `A` (`@`) apuntando a: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
+  - Registro `CNAME` para `www` apuntando a `jeanmadara.github.io`.
+  - Registros de correo electrónico conservados intactos.
+- [ ] Verificar/activar **Enforce HTTPS** en **Settings > Pages** una vez emitido el certificado SSL.
 - [ ] Configurar protección de la rama `main` en **Settings > Branches**.

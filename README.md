@@ -94,3 +94,16 @@ Para publicar una nueva entrada, no necesitas tocar código HTML:
 * **Schema.org**: Marcado estructurado para Google (`PerformingGroup`, `Article`).
 * **Sitemap y Robots**: `sitemap.xml` y `robots.txt` listos para indexación en Google Search Console.
 
+---
+
+## 🌐 Despliegue en Producción (GitHub Pages)
+
+* **URL pública**: `https://geometriasvivas.com`
+* **Repositorio**: `https://github.com/jeanmadara/geometriasvivas`
+* **CI/CD**: Cada push a `main` ejecuta `.github/workflows/deploy.yml` (Node 20, `npm ci`, `npm run build` y despliegue de `./dist`).
+* **Dominio y DNS (Hostinger)**:
+  * `public/CNAME`: `geometriasvivas.com` (sin `base` en `astro.config.mjs`).
+  * Registros `A` (`@`): `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (sin `ALIAS` conflictivo).
+  * Registro `CNAME` (`www`): `jeanmadara.github.io`.
+  * Registros de correo conservados.
+
