@@ -1,0 +1,570 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.{jpeg,jpg,png,gif,webp}');
+const getImage = (name: string) => {
+  const path = `/src/assets/images/${name}`;
+  if (!images[path]) throw new Error(`Image not found: ${path}`);
+  return images[path]();
+};
+---
+
+<BaseLayout
+  title="Artistas: Exploración de cuerpo, territorio y tecnología"
+  description="Conoce al equipo de Geometrías Vivas: directores, elenco de Las Conjuras de la Umiña y artistas colaboradores multidisciplinarios."
+>
+  <main class="page-main page-padding-top">
+
+    <!-- SUB-NAVEGACIÓN RÁPIDA -->
+    <nav class="artists-subnav" aria-label="Secciones de artistas">
+      <div class="artists-subnav__inner">
+        <a href="#directores" class="subnav-pill">Directores</a>
+        <a href="#elenco" class="subnav-pill">Elenco 2026</a>
+        <a href="#colaboradores" class="subnav-pill">Colaboradores</a>
+      </div>
+    </nav>
+
+    <!-- SECCIÓN 1: DIRECTORES -->
+    <section id="directores" class="section-container artists-section artists-directors">
+      <div class="directors-hero">
+        <div class="directors-intro">
+          <h1 class="page-title lobster-font">Geometrías vivas</h1>
+          <p class="directors-subtitle">JEAN CARLOS CORREA y DARLA ALARCÓN</p>
+          <p class="directors-desc">
+            Jean Correa y Darla Alarcón descubrieron su magia co-creativa mientras trabajaban como bailarines en el espacio de entrenamiento “FUERA DE LA CAJA”. En 2025, crearon Geometrias Vivas, a través del cual interpretan su propio trabajo y co-crean nuevas coreografías para espacios no convencionales y teatro. Sus giras más recientes incluyen sus producciones “Las conjuras de la Umiña” y "Geometrías Vivas: Improvisación en Espacios No Convencionales". Como equipo, han coreografiado “Andábamos sin Buscarnos…”
+          </p>
+        </div>
+
+        <figure class="artist-media artist-duo-photo-main">
+          <div class="artist-duo-photo-wrap">
+            <Image src={getImage("duo-geometrias-vivas.jpg")} alt="Geometrías Vivas en escena" width={700} format="webp" class="artist-featured-img" />
+          </div>
+          <figcaption class="photo-credit">Foto: @sancho_tama</figcaption>
+        </figure>
+      </div>
+
+      <div class="artist-duo-grid">
+        <!-- Darla Alarcón -->
+        <article class="artist-card-lg">
+          <figure class="artist-media">
+            <div class="artist-card-lg__img-wrap">
+              <Image src={getImage("directora-darla-alarcon.jpg")} alt="Darla Alarcón" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @sancho_tama</figcaption>
+          </figure>
+          <div class="artist-card-lg__info">
+            <h2 class="artist-name lobster-font">Darla Alarcón</h2>
+            <p class="artist-role">CO-DIRECTOR, CO-COREÓGRAFO, BAILARÍN.</p>
+            <p class="artist-bio">
+              Darla Alarcón es artista escénica independiente nacida en Manta, Manabí. Inició su trayectoria a los 12 años en géneros urbanos como el Hip-Hop. Cofundadora y bailarina principal de “NeoDance Company” (2017-2019), se formó profesionalmente en danza contemporánea, obteniendo una licenciatura en Danza y un máster en Artes Escénicas en la Universidad de las Artes.
+            </p>
+          </div>
+        </article>
+
+        <!-- Jean Correa -->
+        <article class="artist-card-lg">
+          <figure class="artist-media">
+            <div class="artist-card-lg__img-wrap">
+              <Image src={getImage("director-jean-correa.jpg")} alt="Jean Correa" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @sancho_tama</figcaption>
+          </figure>
+          <div class="artist-card-lg__info">
+            <h2 class="artist-name lobster-font">Jean Correa</h2>
+            <p class="artist-role">CO-DIRECTOR, CO-COREÓGRAFO, BAILARÍN.</p>
+            <p class="artist-bio">
+              Jean Correa es Ing. Computación y Sistemas, Investigador independiente, programador creativo y artista escénico. Explora la intersección entre tecnología y tradiciones ancestrales, fusionando herramientas de código abierto con prácticas como el live coding, el contact improvisación y el uso de instrumentos precolombinos.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: LAS CONJURAS DE LA UMIÑA / ELENCO 2026 -->
+    <section id="elenco" class="section-container artists-section artists-cast-section">
+      <div class="section-header text-center">
+        <h2 class="section-title-alt lobster-font">Las Conjuras de la Umiña</h2>
+        <p class="section-subtitle-italic">Fragmentamos lo que nos constituye para crear algo nuevo</p>
+        <p class="cast-badge">ELENCO 2026</p>
+      </div>
+
+      <div class="cast-grid">
+        <!-- María Fernanda Lara -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("elenco-maria-fernanda-lara.jpg")} alt="María Fernanda Lara" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @desperdiciado</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">María Fernanda Lara</h3>
+            <p class="artist-role">BAILARINA.</p>
+            <p class="artist-bio">
+              Artista escénica, gestora, productora cultural y directora de arte. Licenciada en Danza por la Universidad de las Artes. Explora la corporalidad a través del juego, la interacción con objetos y el movimiento sutil, generando atmósferas inmersivas y poéticas.
+            </p>
+          </div>
+        </article>
+
+        <!-- Doménica Geovanna Alcívar Herrera -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("elenco-domenica-alcivar.jpg")} alt="Doménica Geovanna Alcívar Herrera" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @desperdiciado</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Doménica Geovanna Alcívar Herrera</h3>
+            <p class="artist-role">BAILARINA</p>
+            <p class="artist-bio">
+              Bailarina y licenciada en Danza por la Universidad de las Artes. Su práctica aborda la resistencia corporal, el espacio público y la resignificación del cuerpo femenino en entornos no convencionales.
+            </p>
+          </div>
+        </article>
+
+        <!-- Jomara Maite Villamar González -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("elenco-jomara-villamar.jpg")} alt="Jomara Maite Villamar González" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @desperdiciado</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Jomara Maite Villamar González</h3>
+            <p class="artist-role">BAILARINA</p>
+            <p class="artist-bio">
+              Artista independiente y bailarina contemporánea de Guayaquil. Estudia Danza en la Universidad de las Artes. Su investigación se enfoca en el contact improvisación, la memoria muscular y el diálogo entre cuerpo y sonido.
+            </p>
+          </div>
+        </article>
+
+        <!-- Laising María Ching Sánchez -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("elenco-laising-ching.jpg")} alt="Laising María Ching Sánchez" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @desperdiciado</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Laising María Ching Sánchez</h3>
+            <p class="artist-role">BAILARINA</p>
+            <p class="artist-bio">
+              Bailarina, intérprete y creadora de danza contemporánea de Quevedo. Licenciada en Danza por la Universidad de las Artes. Su práctica se interesa por las narrativas gestuales y las posibilidades del movimiento inesperado.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Músico & Ensayos -->
+      <article class="musician-spotlight">
+        <figure class="artist-media">
+          <div class="musician-spotlight__img-wrap">
+            <Image src={getImage("musico-luis-mendoza.jpg")} alt="Luis Andrés Hinojosa" width={600} format="webp" class="artist-img" />
+          </div>
+        </figure>
+        <div class="musician-spotlight__info">
+          <h3 class="artist-name lobster-font">Luis Andrés Hinojosa</h3>
+          <p class="artist-role">MÚSICO</p>
+          <p class="artist-bio">
+            Saxofonista, compositor y arreglista ecuatoriano. Su práctica explora el performance como espacio de encuentro entre música y artes escénicas. Desarrolla proyectos interdisciplinarios donde la interpretación y creación sonora dialogan con el teatro, la danza y el movimiento.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- SECCIÓN 3: ARTISTAS COLABORADORES -->
+    <section id="colaboradores" class="section-container artists-section artists-collaborators-section">
+      <div class="section-header text-center">
+        <h2 class="section-title-alt lobster-font">Artistas Colaboradores</h2>
+        <p class="section-subtitle-italic">Fragmentamos lo que nos constituye para crear algo nuevo</p>
+      </div>
+
+      <div class="collaborators-grid">
+        <!-- Francisco Tama -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("colaborador-francisco-tama.jpg")} alt="Francisco Tama" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @sancho_tama</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Francisco Tama</h3>
+            <p class="artist-role">DIRECTOR AUDIOVISUAL</p>
+            <p class="artist-bio">
+              Realizador audiovisual de Guayaquil con más de cinco años de experiencia en películas, cortometrajes, videoclips y comerciales. En Geometrías Vivas fusiona artes escénicas y videodanza.
+            </p>
+          </div>
+        </article>
+
+        <!-- Andy Solórzano -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("colaborador-andy-solorzano.jpg")} alt="Andy Solórzano" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @desperdiciado</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Andy Solórzano</h3>
+            <p class="artist-role">ARTISTA VISUAL.</p>
+            <p class="artist-bio">
+              Fotógrafo y realizador audiovisual ecuatoriano. Su trabajo parte de la fotografía y se expande al video y la dirección de arte en proyectos de danza contemporánea y performance.
+            </p>
+          </div>
+        </article>
+
+        <!-- Karla Valverde -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("colaborador-karla-valverde.jpg")} alt="Karla Valverde" width={500} format="webp" class="artist-img" />
+            </div>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Karla Valverde</h3>
+            <p class="artist-role">ARTISTA VISUAL.</p>
+            <p class="artist-bio">
+              Trabaja en edición producción y post producción de fotografía y videos. Tiene una tendencia al dibujo, los movimientos, las posturas y las formas del cuerpo y la mirada urbana a través del personaje "Michi".
+            </p>
+          </div>
+        </article>
+
+        <!-- María Fernanda Lara (Colaboradora) -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("colaborador-maria-fernanda-lara.jpg")} alt="María Fernanda Lara" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: @sancho_tama</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">María Fernanda Lara</h3>
+            <p class="artist-role">PRODUCTORA, BAILARÍN.</p>
+            <p class="artist-bio">
+              Artista escénica nacida en Ambato, con formación en danza contemporánea por la Universidad de las Artes. Se enfoca en la gestión, producción y dirección escénica interdisciplinaria.
+            </p>
+          </div>
+        </article>
+
+        <!-- Jomara Villamar (Colaboradora) -->
+        <article class="artist-card">
+          <figure class="artist-media">
+            <div class="artist-card__img-wrap">
+              <Image src={getImage("colaborador-jomara-villamar.jpg")} alt="Jomara Villamar" width={500} format="webp" class="artist-img" />
+            </div>
+            <figcaption class="photo-credit">Foto: Amaury Martínez</figcaption>
+          </figure>
+          <div class="artist-card__info">
+            <h3 class="artist-name lobster-font">Jomara Villamar</h3>
+            <p class="artist-role">PRODUCTORA, BAILARÍN.</p>
+            <p class="artist-bio">
+              Artista independiente y bailarina contemporánea de Guayaquil, Ecuador. Estudiante de Danza en la Universidad de las Artes con enfoque en producción escénica y movimiento.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>
+
+<style>
+.artists-subnav {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  margin: -60px -16px 48px;
+  padding: 12px 16px;
+}
+
+.artists-subnav__inner {
+  max-width: 1224px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.subnav-pill {
+  padding: 7px 18px;
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.subnav-pill:hover {
+  background: var(--color-ink);
+  color: var(--color-inverse-ink);
+  border-color: var(--color-ink);
+}
+
+.artists-section {
+  scroll-margin-top: calc(var(--header-height) + 84px);
+}
+
+.artists-directors {
+  margin-bottom: 88px;
+}
+
+.directors-hero {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 44px;
+  align-items: center;
+  margin-bottom: 56px;
+}
+
+.directors-intro .page-title {
+  font-size: clamp(40px, 4.2vw, 52px);
+  margin-bottom: 10px;
+}
+
+.directors-subtitle {
+  font-family: var(--font-meta);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  color: var(--color-ink-subtle);
+  margin-bottom: 18px;
+}
+
+.directors-desc {
+  font-size: 16px;
+  color: var(--color-ink-muted);
+  line-height: 1.72;
+}
+
+.artist-duo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+.artist-media {
+  margin: 0;
+}
+
+.artist-card-lg {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.artist-card-lg__img-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.artist-card-lg__img-wrap :global(img) {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.artist-card-lg:hover .artist-card-lg__img-wrap :global(img) {
+  transform: scale(1.02);
+}
+
+.photo-credit {
+  display: block;
+  font-family: var(--font-meta);
+  font-size: 12px;
+  color: var(--color-ink-subtle);
+  margin-top: 8px;
+  text-align: right;
+}
+
+.artist-card-lg__info {
+  padding-top: 2px;
+}
+
+.artist-name {
+  font-size: 30px;
+  color: var(--color-ink);
+  margin-bottom: 6px;
+}
+
+.artist-role {
+  font-family: var(--font-meta);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  color: var(--color-ink-subtle);
+  margin-bottom: 14px;
+}
+
+.artist-bio {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+}
+
+.artist-duo-photo-main {
+  width: fit-content;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.artist-duo-photo-wrap {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.artist-duo-photo-wrap :global(img),
+.artist-featured-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.artists-cast-section,
+.artists-collaborators-section {
+  margin-bottom: 96px;
+}
+
+.cast-grid,
+.collaborators-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px;
+}
+
+.artist-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.artist-card__img-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: transparent;
+  display: flex;
+  justify-content: center;
+}
+
+.artist-card__img-wrap :global(img) {
+  width: 100%;
+  height: auto;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  transition: transform 0.3s ease;
+}
+
+.collaborators-grid .artist-card__img-wrap {
+  aspect-ratio: 4 / 5;
+  background: var(--color-surface);
+}
+
+.collaborators-grid .artist-card__img-wrap :global(img) {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.artist-card:hover .artist-card__img-wrap :global(img) {
+  transform: scale(1.03);
+}
+
+.artist-card__info {
+  padding-top: 16px;
+}
+
+.artist-card__info .artist-name {
+  font-size: 26px;
+}
+
+.musician-spotlight {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+  margin-top: 56px;
+  padding: 32px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.musician-spotlight__img-wrap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: transparent;
+}
+
+.musician-spotlight__img-wrap :global(img) {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 1080px) {
+  .artist-duo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .artists-subnav {
+    top: var(--header-height-mobile);
+    margin: -40px -16px 36px;
+  }
+
+  .artists-section {
+    scroll-margin-top: calc(var(--header-height-mobile) + 72px);
+  }
+
+  .directors-hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-bottom: 40px;
+  }
+
+  .musician-spotlight {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .artist-card-lg {
+    grid-template-columns: 1fr;
+  }
+
+  .artist-card-lg .artist-media {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+}
+</style>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('investigacion')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<BaseLayout
+  title="Investigación: Danza, Territorio y Nuevas Tecnologías"
+  description="Procesos de investigación-creación, pedagogía somática, archivos transmedia y ponencias académicas presentadas en congresos nacionales e internacionales."
+>
+  <main class="page-main page-padding-top">
+    <section class="section-container">
+      <div class="section-header">
+        <h1 class="page-title">Investigación</h1>
+        <p class="page-subtitle">
+          Procesos de investigación-creación, pedagogía somática, archivos transmedia y ponencias académicas presentadas en congresos nacionales e internacionales.
+        </p>
+      </div>
+
+      <div class="blog-grid">
+        {posts.map((post) => (
+          <PostCard
+            href={`/investigacion/${post.slug}`}
+            title={post.data.title}
+            date={post.data.date}
+            desc={post.data.desc}
+            cover={post.data.cover}
+            author={post.data.author}
+          />
+        ))}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+

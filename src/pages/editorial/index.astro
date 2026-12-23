@@ -1,0 +1,620 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../utils/date';
+import { editorialRoutes } from '../../data/editorialRoutes';
+
+const posts = (await getCollection('editorial')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const authorMap = new Map<string, number>();
+for (const post of posts) {
+  const author = post.data.author?.trim();
+  if (author) {
+    authorMap.set(author, (authorMap.get(author) ?? 0) + 1);
+  }
+}
+const authors = Array.from(authorMap.entries()).sort((a, b) => b[1] - a[1]);
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.{jpeg,jpg,png,gif,webp}');
+const resolveCover = (cover?: string) => {
+  if (!cover) return undefined;
+  const file = cover.startsWith('/') ? cover.replace(/^\/assets\/images\//, '') : cover;
+  return images[`/src/assets/images/${file}`];
+};
+
+const getReadingMinutes = (body?: string) => {
+  const words = body ? body.trim().split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(words / 200));
+};
+---
+
+<BaseLayout
+  title="Editorial: Publicaciones y Artículos"
+  description="Textos críticos, reflexiones somáticas y memoria colectiva que documentan la práctica performativa, el diálogo con el espacio público y la investigación escénica."
+>
+  <main class="page-main page-padding-top editorial-page">
+    <section class="section-container">
+      <div class="editorial-header">
+        <span class="editorial-eyebrow">Reflexión, Crítica y Archivo</span>
+        <h1 class="page-title">Editorial</h1>
+        <p class="editorial-subtitle">
+          Textos críticos, reflexiones somáticas y memoria colectiva que documentan la práctica performativa, el diálogo con el espacio público y la investigación escénica.
+        </p>
+      </div>
+
+      <!-- GUÍAS Y RUTAS DE LECTURA -->
+      <section class="routes-section" aria-labelledby="routes-heading">
+        <div class="routes-section__header">
+          <div>
+            <span class="editorial-eyebrow">Rutas de Aprendizaje</span>
+            <h2 id="routes-heading" class="routes-heading">Guías temáticas</h2>
+          </div>
+          <p class="routes-intro">
+            Recorridos ordenados por línea de investigación para leer los textos como guía progresiva.
+          </p>
+        </div>
+
+        <div class="routes-grid">
+          {editorialRoutes.map((route) => {
+            const firstPublished = route.steps.find((s) => s.status === 'published' && s.slug);
+            return (
+              <article class="route-card">
+                <div class="route-card__top">
+                  <span class="route-card__code">{route.code}</span>
+                  <span class="route-card__plan">{route.planRef}</span>
+                </div>
+                <h3 class="route-card__title">{route.title}</h3>
+                <p class="route-card__desc">{route.description}</p>
+
+                <ol class="route-steps">
+                  {route.steps.map((step, idx) => (
+                    <li class={`route-step ${step.status === 'upcoming' ? 'route-step--upcoming' : ''}`}>
+                      <span class="route-step__num">{String(idx + 1).padStart(2, '0')}</span>
+                      {step.status === 'published' && step.slug ? (
+                        <a href={`/editorial/${step.slug}`} class="route-step__link">
+                          {step.title}
+                        </a>
+                      ) : (
+                        <span class="route-step__text">
+                          {step.title}
+                          <span class="route-upcoming-badge">Próximamente</span>
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+
+                {firstPublished?.slug && (
+                  <a href={`/editorial/${firstPublished.slug}`} class="route-card__cta">
+                    Iniciar ruta →
+                  </a>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <!-- FILTRO POR AUTOR -->
+      <div class="filter-bar" role="group" aria-label="Filtrar artículos por autor">
+        <div class="filter-pills">
+          <button
+            type="button"
+            class="filter-pill is-active"
+            data-author-filter="all"
+            aria-pressed="true"
+          >
+            Todos <span class="filter-count">{posts.length}</span>
+          </button>
+          {authors.map(([author, count]) => (
+            <button
+              type="button"
+              class="filter-pill"
+              data-author-filter={author}
+              aria-pressed="false"
+            >
+              {author} <span class="filter-count">{count}</span>
+            </button>
+          ))}
+        </div>
+        <p class="filter-status" id="editorial-filter-status" aria-live="polite">
+          Mostrando {posts.length} publicaciones
+        </p>
+      </div>
+
+      <div class="editorial-grid is-unfiltered" id="editorial-grid">
+        {posts.map((post, index) => {
+          const coverLoader = resolveCover(post.data.cover);
+          const readingMinutes = getReadingMinutes(post.body);
+          const isFeatured = index === 0;
+          return (
+            <a
+              href={`/editorial/${post.slug}`}
+              class={`editorial-card ${isFeatured ? 'editorial-card--featured' : ''}`}
+              data-author={post.data.author ?? ''}
+            >
+              <div class="editorial-card__media">
+                {coverLoader ? (
+                  <Image
+                    src={coverLoader()}
+                    alt={post.data.title}
+                    width={isFeatured ? 900 : 600}
+                    height={isFeatured ? 540 : 360}
+                    format="webp"
+                    loading={isFeatured ? 'eager' : 'lazy'}
+                    class="editorial-card__img"
+                  />
+                ) : null}
+              </div>
+              <div class="editorial-card__body">
+                <div class="editorial-card__meta">
+                  <span class="editorial-card__date">{formatDate(post.data.date)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="editorial-card__reading">{readingMinutes} min de lectura</span>
+                </div>
+                <h2 class="editorial-card__title">{post.data.title}</h2>
+                <p class="editorial-card__desc">{post.data.desc}</p>
+                <div class="editorial-card__footer">
+                  {post.data.author && (
+                    <span class="editorial-card__author">Por {post.data.author}</span>
+                  )}
+                  <span class="editorial-card__cta">Leer ensayo →</span>
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-author-filter]');
+    const cards = document.querySelectorAll<HTMLElement>('.editorial-card');
+    const grid = document.getElementById('editorial-grid');
+    const status = document.getElementById('editorial-filter-status');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.authorFilter ?? 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        grid?.classList.toggle('is-unfiltered', selected === 'all');
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const match = selected === 'all' || card.dataset.author === selected;
+          card.hidden = !match;
+          if (match) visibleCount++;
+        });
+
+        if (status) {
+          status.textContent =
+            selected === 'all'
+              ? `Mostrando ${visibleCount} publicaciones`
+              : `${visibleCount} ${visibleCount === 1 ? 'publicación' : 'publicaciones'} de ${selected}`;
+        }
+      });
+    });
+  });
+</script>
+
+<style>
+.editorial-header {
+  margin-bottom: 36px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.editorial-eyebrow {
+  display: inline-block;
+  font-family: var(--font-meta);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-ink-subtle);
+  margin-bottom: 10px;
+}
+
+.editorial-subtitle {
+  font-size: 18px;
+  color: var(--color-ink-muted);
+  max-width: 720px;
+  line-height: 1.65;
+}
+
+/* ---------- LEARNING ROUTES ---------- */
+.routes-section {
+  margin-bottom: 56px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.routes-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.routes-heading {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.routes-intro {
+  font-size: 15px;
+  color: var(--color-ink-muted);
+  max-width: 440px;
+}
+
+.routes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.route-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.route-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.route-card__code {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  background: var(--color-ink);
+  color: var(--color-inverse-ink);
+  border-radius: var(--radius-pill);
+}
+
+.route-card__plan {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  color: var(--color-ink-subtle);
+}
+
+.route-card__title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-ink);
+  margin-bottom: 10px;
+}
+
+.route-card__desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  margin-bottom: 20px;
+}
+
+.route-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.route-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.route-step__num {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink-subtle);
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+.route-step__link {
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease, opacity 0.2s ease;
+}
+
+.route-step__link:hover {
+  text-decoration-color: var(--color-ink);
+  opacity: 0.8;
+}
+
+.route-step--upcoming .route-step__text {
+  color: var(--color-ink-subtle);
+  font-style: italic;
+}
+
+.route-upcoming-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  font-style: normal;
+  font-family: var(--font-meta);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-subtle);
+  background: var(--color-bg);
+}
+
+.route-card__cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  align-self: flex-start;
+}
+
+.route-card__cta:hover {
+  background: var(--color-ink);
+  color: var(--color-inverse-ink);
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink-muted);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.filter-pill.is-active {
+  background: var(--color-ink);
+  color: var(--color-inverse-ink);
+  border-color: var(--color-ink);
+}
+
+.filter-count {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.filter-status {
+  font-family: var(--font-meta);
+  font-size: 14px;
+  color: var(--color-ink-subtle);
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.editorial-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.editorial-card[hidden] {
+  display: none;
+}
+
+.editorial-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-ink);
+}
+
+.editorial-grid.is-unfiltered .editorial-card--featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+.editorial-card__media {
+  width: 100%;
+  height: 220px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__media {
+  height: 100%;
+  min-height: 340px;
+}
+
+.editorial-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.editorial-card:hover .editorial-card__img {
+  transform: scale(1.03);
+}
+
+.editorial-card__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__body {
+  padding: 36px;
+  justify-content: center;
+}
+
+.editorial-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: var(--font-meta);
+  font-size: 13px;
+  color: var(--color-ink-subtle);
+  margin-bottom: 10px;
+}
+
+.editorial-card__date {
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.editorial-card__title {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+.editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__title {
+  font-size: 28px;
+}
+
+.editorial-card__desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.editorial-card__footer {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--color-surface-alt);
+}
+
+.editorial-card__author {
+  font-family: var(--font-meta);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.editorial-card__cta {
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: transform 0.2s ease;
+}
+
+.editorial-card:hover .editorial-card__cta {
+  transform: translateX(4px);
+}
+
+@media (max-width: 920px) {
+  .routes-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .editorial-grid.is-unfiltered .editorial-card--featured {
+    grid-template-columns: 1fr;
+  }
+
+  .editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__media {
+    min-height: 220px;
+    height: 220px;
+  }
+
+  .editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__body {
+    padding: 24px;
+  }
+
+  .editorial-grid.is-unfiltered .editorial-card--featured .editorial-card__title {
+    font-size: 22px;
+  }
+}
+</style>

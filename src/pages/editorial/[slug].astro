@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getRouteContextBySlug } from '../../data/editorialRoutes';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('editorial');
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post }
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+const routeContext = getRouteContextBySlug(post.slug);
+---
+
+<ArticleLayout
+  title={post.data.title}
+  desc={post.data.desc}
+  date={post.data.date}
+  cover={post.data.cover}
+  author={post.data.author}
+  parentPath="/editorial"
+  parentLabel="Editorial"
+  routeContext={routeContext}
+>
+  <Content />
+</ArticleLayout>
+

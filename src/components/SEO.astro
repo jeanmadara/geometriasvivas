@@ -1,0 +1,84 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  canonicalUrl?: string;
+}
+
+const {
+  title = "Geometrías Vivas: Danza Contemporánea y Exploración Artística",
+  description = "Geometrías Vivas es un espacio de creación escénica y exploración artística que fusiona danza contemporánea, improvisación de contacto, site-specific y saberes ancestrales.",
+  image = "/assets/images/geometrias-vivas-hero-portada.jpg",
+  type = "website",
+  canonicalUrl = Astro.url.href
+} = Astro.props;
+
+const siteName = "Geometrías Vivas";
+const formattedTitle = title.includes(siteName) ? title : `${title} | ${siteName}`;
+const fullImageUrl = new URL(image, Astro.site || 'https://geometriasvivas.com').href;
+
+// Schema.org JSON-LD
+const schemaData = type === 'article' 
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": title,
+      "description": description,
+      "image": fullImageUrl,
+      "author": {
+        "@type": "PerformingGroup",
+        "name": "Geometrías Vivas",
+        "url": "https://geometriasvivas.com"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Geometrías Vivas",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://geometriasvivas.com/assets/images/favicon.png"
+        }
+      }
+    }
+  : {
+      "@context": "https://schema.org",
+      "@type": "PerformingGroup",
+      "name": "Geometrías Vivas",
+      "url": "https://geometriasvivas.com",
+      "description": description,
+      "founder": [
+        { "@type": "Person", "name": "Darla Alarcón" },
+        { "@type": "Person", "name": "Jean Correa" }
+      ],
+      "sameAs": [
+        "https://www.instagram.com/geometriasvivas/",
+        "https://www.facebook.com/"
+      ]
+    };
+---
+
+<!-- Primary Meta Tags -->
+<title>{formattedTitle}</title>
+<meta name="title" content={formattedTitle} />
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={formattedTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={fullImageUrl} />
+<meta property="og:site_name" content={siteName} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalUrl} />
+<meta property="twitter:title" content={formattedTitle} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={fullImageUrl} />
+
+<!-- JSON-LD Structured Data -->
+<script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+

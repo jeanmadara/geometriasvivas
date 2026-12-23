@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1d1e20"/>
+  <!-- Pre-Columbian geometric diamond stepped motif -->
+  <path d="M32 10 L54 32 L32 54 L10 32 Z" fill="none" stroke="#f0edf9" stroke-width="3"/>
+  <path d="M32 18 L46 32 L32 46 L18 32 Z" fill="#673de6"/>
+  <circle cx="32" cy="32" r="5" fill="#f0edf9"/>
+</svg>

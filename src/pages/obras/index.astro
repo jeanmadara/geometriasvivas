@@ -1,0 +1,272 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../../utils/date';
+
+const posts = (await getCollection('obras')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.{jpeg,jpg,png,gif,webp}');
+const resolveCover = (cover?: string) => {
+  if (!cover) return undefined;
+  const file = cover.startsWith('/') ? cover.replace(/^\/assets\/images\//, '') : cover;
+  return images[`/src/assets/images/${file}`];
+};
+---
+
+<BaseLayout
+  title="Obras: Danza, Videodanza y Performance"
+  description="Explora la intersección entre cuerpo, territorio, improvisación y tecnología en Geometrías Vivas. Obras escénicas, videodanza y performance."
+>
+  <main class="obras-page">
+    <section class="obras-hero">
+      <div class="section-container">
+        <span class="obras-eyebrow">Portafolio Escénico y Audiovisual</span>
+        <h1 class="obras-title">Obras</h1>
+        <p class="obras-subtitle">
+          Creaciones de danza contemporánea, videodanza y performance en diálogo con el territorio, la memoria y las tecnologías libres.
+        </p>
+      </div>
+    </section>
+
+    <section class="obras-showcase">
+      <div class="section-container">
+        <div class="obras-portfolio-grid">
+          {posts.map((post, index) => {
+            const coverLoader = resolveCover(post.data.cover);
+            const isLead = index === 0;
+            return (
+              <a href={`/obras/${post.slug}`} class={`stage-card ${isLead ? 'stage-card--lead' : ''}`}>
+                <div class="stage-card__media">
+                  {coverLoader ? (
+                    <Image
+                      src={coverLoader()}
+                      alt={post.data.title}
+                      width={isLead ? 1200 : 720}
+                      height={isLead ? 680 : 480}
+                      format="webp"
+                      loading={isLead ? 'eager' : 'lazy'}
+                      class="stage-card__img"
+                    />
+                  ) : null}
+                </div>
+                <div class="stage-card__body">
+                  <div class="stage-card__meta">
+                    <span class="stage-card__date">{formatDate(post.data.date)}</span>
+                    {post.data.category && <span class="stage-card__tag">{post.data.category}</span>}
+                  </div>
+                  <h2 class="stage-card__title">{post.data.title}</h2>
+                  <p class="stage-card__desc">{post.data.desc}</p>
+                  <span class="stage-card__cta">Explorar obra →</span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+.obras-page {
+  margin-top: var(--header-height);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  min-height: 75vh;
+}
+
+.obras-hero {
+  padding: 64px 16px 40px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.obras-eyebrow {
+  display: inline-block;
+  font-family: var(--font-meta);
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-ink-subtle);
+  margin-bottom: 12px;
+}
+
+.obras-title {
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 6vw, 56px);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: 16px;
+}
+
+.obras-subtitle {
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+  max-width: 680px;
+}
+
+.obras-showcase {
+  padding: 48px 16px 88px;
+}
+
+.obras-portfolio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.stage-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-ink);
+}
+
+.stage-card--lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+}
+
+.stage-card__media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.stage-card--lead .stage-card__media {
+  aspect-ratio: auto;
+  min-height: 360px;
+  height: 100%;
+}
+
+.stage-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.stage-card:hover .stage-card__img {
+  transform: scale(1.04);
+}
+
+.stage-card__body {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stage-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stage-card__date {
+  font-family: var(--font-meta);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-ink-subtle);
+}
+
+.stage-card__tag {
+  font-family: var(--font-meta);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.stage-card__title {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.25;
+  margin-bottom: 12px;
+}
+
+.stage-card--lead .stage-card__title {
+  font-size: 32px;
+}
+
+.stage-card__desc {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stage-card__cta {
+  margin-top: 20px;
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  letter-spacing: 0.4px;
+  transition: transform 0.2s ease;
+}
+
+.stage-card:hover .stage-card__cta {
+  transform: translateX(4px);
+}
+
+@media (max-width: 920px) {
+  .obras-page {
+    margin-top: var(--header-height-mobile);
+  }
+
+  .obras-hero {
+    padding: 48px 16px 32px;
+  }
+
+  .obras-portfolio-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .stage-card--lead {
+    grid-template-columns: 1fr;
+  }
+
+  .stage-card--lead .stage-card__media {
+    min-height: 240px;
+    aspect-ratio: 16 / 10;
+  }
+
+  .stage-card__body {
+    padding: 22px;
+  }
+
+  .stage-card__title,
+  .stage-card--lead .stage-card__title {
+    font-size: 22px;
+  }
+}
+</style>

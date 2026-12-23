@@ -1,0 +1,151 @@
+---
+import { formatDate } from '../utils/date';
+import { Image } from 'astro:assets';
+
+interface Props {
+  href: string;
+  title: string;
+  date: Date | string;
+  desc: string;
+  cover?: string;
+  author?: string;
+}
+
+const { href, title, date, desc, cover = "geometrias-vivas-hero-portada.jpg", author } = Astro.props;
+const formattedDate = formatDate(date);
+
+const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.{jpeg,jpg,png,gif,webp}');
+const imageFile = cover.startsWith('/') ? cover.replace(/^\/assets\/images\//, '') : cover;
+const imagePath = `/src/assets/images/${imageFile}`;
+const optimizedImage = images[imagePath];
+const fallbackSrc = cover.startsWith('/') ? cover : `/assets/images/${cover}`;
+---
+
+<a href={href} class="blog-card blog-card-clickable" title={`Ver ${title}`}>
+  <div class="blog-card__image-wrap">
+    {optimizedImage ? (
+      <Image src={optimizedImage()} alt={title} width={600} height={380} format="webp" loading="lazy" class="blog-card__image" />
+    ) : (
+      <img src={fallbackSrc} alt={title} loading="lazy" class="blog-card__image" />
+    )}
+  </div>
+  <div class="blog-card__content">
+    <div class="blog-card__meta">
+      <span class="blog-card__date">{formattedDate}</span>
+      {author && <span class="blog-card__author">• Por {author}</span>}
+    </div>
+    <h3 class="blog-card__title">{title}</h3>
+    <p class="blog-card__desc">{desc}</p>
+    <span class="blog-card__read-more">Leer más →</span>
+  </div>
+</a>
+
+<style>
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.blog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-ink);
+}
+
+.blog-card__image-wrap {
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.blog-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.blog-card:hover .blog-card__image {
+  transform: scale(1.04);
+}
+
+.blog-card__content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.blog-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.blog-card__date {
+  font-family: var(--font-meta);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.blog-card__author {
+  font-family: var(--font-meta);
+  font-size: 13px;
+  color: var(--color-ink-muted);
+  font-weight: 500;
+}
+
+.blog-card__title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+.blog-card__desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.blog-card__read-more {
+  display: inline-block;
+  margin-top: auto;
+  padding-top: 16px;
+  font-family: var(--font-meta);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.blog-card:hover .blog-card__read-more {
+  transform: translateX(4px);
+}
+
+@media (max-width: 920px) {
+  .blog-card__image-wrap {
+    height: 220px;
+  }
+}
+</style>
